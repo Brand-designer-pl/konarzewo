@@ -30,6 +30,12 @@ CREATE TABLE IF NOT EXISTS password_setups(token_hash TEXT PRIMARY KEY,email TEX
    else:c.execute('DELETE FROM sessions WHERE email IS NULL')
   for o in json.loads((ROOT/'docs/data/offers.json').read_text(encoding='utf-8'))['offers']:
    c.execute('INSERT OR IGNORE INTO offers VALUES (?,?)',(o['id'],json.dumps(o)))
+   if o['id']=='mosina-a2':
+    row=c.execute('SELECT data FROM offers WHERE id=?',(o['id'],)).fetchone()
+    current=json.loads(row['data'])
+    if current.get('version')==1 and current.get('price') is None and not current.get('history'):
+     current.update(price=o['price'],version=2)
+     c.execute('UPDATE offers SET data=? WHERE id=?',(json.dumps(current),o['id']))
    if o['investment'] in ('Konarzewo','Kamionki','Sierniki'):
     row=c.execute('SELECT data FROM offers WHERE id=?',(o['id'],)).fetchone();current=json.loads(row['data'])
     metadata={key:o[key] for key in ('name','plot','buildingPlot','parcel','address','plotApproximate') if key in o}

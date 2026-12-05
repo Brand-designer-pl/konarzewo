@@ -19,7 +19,7 @@ class WSGITests(unittest.TestCase):
   def start(status,headers):out.update(status=int(status.split()[0]),headers=dict(headers))
   out['body']=json.loads(b''.join(self.wsgi.application(env,start)));return out
  def test_mounted_auth_save_and_restart(self):
-  out=self.call('/offers');self.assertEqual(out['status'],200);self.assertEqual(len(out['body']['offers']),10)
+  out=self.call('/offers');self.assertEqual(out['status'],200);self.assertEqual(len(out['body']['offers']),13)
   self.assertEqual(self.call('/session')['status'],401)
   auth=self.call('/login','POST',{'email':'mario.orwat@gmail.com','password':'test-password-1234','remember':True},{'HTTP_ORIGIN':self.app.ORIGIN})
   self.assertEqual(auth['status'],200);cookie=auth['headers']['Set-Cookie'];self.assertIn('Secure',cookie);self.assertIn('HttpOnly',cookie);self.assertIn('Max-Age=7776000',cookie)
@@ -36,13 +36,13 @@ class WSGITests(unittest.TestCase):
   self.assertEqual({key for key in initial if key.startswith('mosina-')},{'mosina-a1','mosina-a2','mosina-b1'})
   self.assertEqual(initial['mosina-a1']['price'],749000)
   self.assertEqual(initial['mosina-b1']['status'],'pending')
-  self.assertIsNone(initial['mosina-a2']['price'])
-  status_only=self.call('/offers/mosina-a2','PATCH',{'price':None,'status':'reserved','version':1},headers)
+  self.assertEqual(initial['mosina-a2']['price'],649000)
+  status_only=self.call('/offers/mosina-a2','PATCH',{'price':649000,'status':'reserved','version':1},headers)
   self.assertEqual(status_only['status'],200)
   self.assertEqual(status_only['body']['offer']['history'],[])
   changed=self.call('/offers/mosina-a2','PATCH',{'price':760000,'status':'available','version':2},headers)
   self.assertEqual(changed['status'],200)
-  self.assertIsNone(changed['body']['offer']['history'][-1]['oldPrice'])
+  self.assertEqual(changed['body']['offer']['history'][-1]['oldPrice'],649000)
   self.app.initialize()
   current={offer['id']:offer for offer in self.call('/offers')['body']['offers']}
   self.assertEqual(current['mosina-a2'],changed['body']['offer'])
@@ -67,6 +67,37 @@ class WSGITests(unittest.TestCase):
   for key in ('price','status','history'):self.assertEqual(rows['kamionki'][key],left[key])
   right=rows['kamionki-prawy'];self.assertEqual(right['price'],749000);self.assertEqual(right['plot'],580);self.assertEqual(right['area'],rows['kamionki']['area']);self.assertEqual(right['history'],[])
   self.app.initialize();self.assertEqual(self.app.offers(),list(rows.values()))
+ def test_mosina_a2_initial_price_only_fills_untouched_offer(self):
+  with self.app.connect() as c:
+   row=c.execute("SELECT data FROM offers WHERE id='mosina-a2'").fetchone()
+   offer=json.loads(row['data'])
+   offer['price']=None
+   c.execute("UPDATE offers SET data=? WHERE id='mosina-a2'",(json.dumps(offer),))
+  self.app.initialize()
+  current=next(o for o in self.app.offers() if o['id']=='mosina-a2')
+  self.assertEqual((current['price'],current['status'],current['version'],current['history']),
+                   (649000,'pending',2,[]))
+  with self.app.connect() as c:
+   current.update(price=None,version=3)
+   c.execute("UPDATE offers SET data=? WHERE id='mosina-a2'",(json.dumps(current),))
+  self.app.initialize()
+  self.assertEqual(next(o for o in self.app.offers() if o['id']=='mosina-a2'),current)
+ def test_sierniki_four_units_preserve_existing_offer(self):
+  with self.app.connect() as c:
+   c.execute("DELETE FROM offers WHERE id LIKE 'sierniki-%'")
+   old=next(o for o in self.app.offers() if o['id']=='sierniki')
+   old.update(name='Oferta Sierniki',price=610000,status='reserved',version=4,
+              history=[{'at':'2026-11-20','oldPrice':599000,'price':610000}])
+   c.execute('UPDATE offers SET data=? WHERE id=?',(json.dumps(old),'sierniki'))
+  self.app.initialize()
+  rows={o['id']:o for o in self.app.offers() if o['investment']=='Sierniki'}
+  self.assertEqual({key:o['price'] for key,o in rows.items()},
+                   {'sierniki':610000,'sierniki-lewy-1':649000,'sierniki-lewy-2':649000,'sierniki-prawy-2':599000})
+  self.assertEqual(rows['sierniki']['name'],'Budynek prawy · lokal 1')
+  for key in ('price','status','history'):
+   self.assertEqual(rows['sierniki'][key],old[key])
+  self.app.initialize()
+  self.assertEqual(rows,{o['id']:o for o in self.app.offers() if o['investment']=='Sierniki'})
  def test_origin_csrf_and_path_guards(self):
   self.assertEqual(self.call('/login','POST',{}, {'HTTP_ORIGIN':'https://evil.example'})['status'],403)
   self.assertEqual(self.call('/offers/a1','PATCH',{}, {'HTTP_ORIGIN':self.app.ORIGIN})['status'],401)
