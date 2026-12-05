@@ -36,6 +36,7 @@ class WSGITests(unittest.TestCase):
   self.assertEqual({key for key in initial if key.startswith('mosina-')},{'mosina-a1','mosina-a2','mosina-b1'})
   self.assertEqual(initial['mosina-a1']['price'],749000)
   self.assertEqual(initial['mosina-b1']['status'],'pending')
+  self.assertEqual(initial['mosina-b1']['price'],749000)
   self.assertEqual(initial['mosina-a2']['price'],649000)
   status_only=self.call('/offers/mosina-a2','PATCH',{'price':649000,'status':'reserved','version':1},headers)
   self.assertEqual(status_only['status'],200)
