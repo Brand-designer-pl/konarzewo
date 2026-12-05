@@ -637,3 +637,65 @@
     background: #222;
   }
 }
+
+.mosina-lightbox {
+  width: min(94vw, 75rem);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  background: #191919;
+  color: #fff;
+}
+
+.mosina-lightbox::backdrop {
+  background: rgb(0 0 0 / 82%);
+}
+
+body:has(.mosina-lightbox[open]) {
+  overflow: hidden;
+}
+
+.mosina-lightbox-content {
+  display: grid;
+  gap: 12px;
+  padding: clamp(10px, 2vw, 24px);
+}
+
+.mosina-lightbox figure { margin: 0; }
+
+.mosina-lightbox img {
+  display: block;
+  width: 100%;
+  height: min(68dvh, 56.25rem);
+  object-fit: contain;
+}
+
+.mosina-lightbox figcaption {
+  margin-top: 8px;
+  color: inherit;
+  text-align: center;
+}
+
+.mosina-lightbox button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #bbb;
+  background: #292929;
+  color: #fff;
+  cursor: pointer;
+}
+
+.mosina-lightbox button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.mosina-lightbox-close { justify-self: end; }
+
+.mosina-lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 24px);
+}
