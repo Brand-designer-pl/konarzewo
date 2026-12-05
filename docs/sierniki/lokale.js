@@ -8,14 +8,19 @@
   const historyEmpty = document.querySelector('[data-sier-history-empty]');
 
   function selectionName(unit) {
-    const building = unit.closest('fieldset').querySelector('legend').textContent;
-    const label = unit.nextElementSibling.firstChild.textContent.trim();
+    const card = unit.closest('.sier-unit');
+    const building = card.querySelector('[data-unit-building]').textContent;
+    const label = card.querySelector('[data-unit-label]').textContent;
     return building + ' · ' + label.toLowerCase();
   }
 
   function renderSelection() {
     const selected = units.find(unit => unit.checked);
     const card = selected.closest('.sier-unit');
+    for (const unit of units) {
+      unit.closest('.sier-unit').querySelector('[data-unit-action]').textContent =
+        unit === selected ? 'Wybrany lokal' : 'Wybierz lokal';
+    }
     document.querySelector('[data-sier-selection]').textContent = selectionName(selected);
     document.querySelector('.sier-sticky-total').textContent = card.querySelector('[data-unit-price]').textContent;
     const history = window.mbOffers?.get(selected.value)?.history ?? [];
