@@ -31,3 +31,5 @@
   overflow-wrap: anywhere;
 }
 .mini-outline-label[aria-current="true"] { background: #202020; color: #fff; }
+
+#investment-cover img { display:block; width:100%; height:auto; border-radius:22px; margin-bottom:24px; }
