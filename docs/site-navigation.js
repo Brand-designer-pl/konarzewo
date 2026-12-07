@@ -8,6 +8,7 @@
     ['Kamionki', 'kamionki'],
     ['Sierniki', 'sierniki'],
     ['Mosina', 'mosina'],
+    ['Szreniawa', 'szreniawa'],
   ];
   const active = investments.find(([, slug]) => location.pathname.startsWith(root + slug + '/'));
   const home = location.pathname === root || location.pathname === root + 'index.html';

@@ -19,7 +19,7 @@ class WSGITests(unittest.TestCase):
   def start(status,headers):out.update(status=int(status.split()[0]),headers=dict(headers))
   out['body']=json.loads(b''.join(self.wsgi.application(env,start)));return out
  def test_mounted_auth_save_and_restart(self):
-  out=self.call('/offers');self.assertEqual(out['status'],200);self.assertEqual(len(out['body']['offers']),13)
+  out=self.call('/offers');self.assertEqual(out['status'],200);self.assertEqual(len(out['body']['offers']),29)
   self.assertEqual(self.call('/session')['status'],401)
   auth=self.call('/login','POST',{'email':'mario.orwat@gmail.com','password':'test-password-1234','remember':True},{'HTTP_ORIGIN':self.app.ORIGIN})
   self.assertEqual(auth['status'],200);cookie=auth['headers']['Set-Cookie'];self.assertIn('Secure',cookie);self.assertIn('HttpOnly',cookie);self.assertIn('Max-Age=7776000',cookie)

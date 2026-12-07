@@ -5,12 +5,14 @@ function showLogin(){document.body.classList.remove('authenticated');$('#login')
 const investmentImages = new Map([
  ['Mosina', '../mosina/assets/oferta-front.jpg'],
  ['Sierniki', '../sierniki/assets/oferta-01.webp'],
+ ['Szreniawa', '../szreniawa/assets/szreniawa-sportowa.webp'],
  ['Konarzewo', '../assets/start.webp'],
  ['Kamionki', '../kamionki/assets/oferta-04.jpg'],
 ]);
 const existingRoutes = new Map([
  ['Mosina', '#investment-mosina'],
  ['Sierniki', '#investment-sierniki'],
+ ['Szreniawa', '#investment-szreniawa'],
  ['Konarzewo', '#investment-konarzewo'],
  ['Kamionki', '#investment-kamionki'],
 ]);
