@@ -72,6 +72,7 @@
     panel.querySelector('[data-selected-price]').textContent = card.querySelector('[data-price]').textContent;
     panel.querySelector('[data-selected-status]').textContent = statuses[entries.get(id)?.status] ?? statuses.pending;
     panel.querySelector('[data-unit-page]').href = card.href;
+    document.querySelector('#mb-contact-form').dataset.unit = id;
     if (focus) panel.focus();
   }
 

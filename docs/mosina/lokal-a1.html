@@ -46,7 +46,7 @@
   </script>
   <script src="../offers-config.js?v=panel11"></script>
   <script src="availability.js?v=1" defer></script>
-</head>
+<link rel="stylesheet" href="../contact.css?v=1"></head>
 <body class="mosina-page mosina-offer">
   <header class="site-header" data-site-header></header>
   <script src="../site-navigation.js?v=submenu1"></script>
@@ -83,7 +83,7 @@
         <h1 id="mosina-title">Lokal A1</h1>
         <div class="mosina-actions">
           <a class="mosina-button" href="#rzuty">Zobacz rzuty</a>
-          <a href="#kontakt">Zapytaj o lokal</a>
+          <a href="#kontakt">Napisz do nas</a>
         </div>
       </div>
     </section>
@@ -99,7 +99,7 @@
           <span>Lokal A1</span>
           <strong data-mosina-price>749 000 zł wg ogłoszenia</strong>
           <p data-mosina-status>Dostępność do potwierdzenia</p>
-          <a class="line-link" href="#kontakt">Umów prezentację</a>
+          <a class="line-link" href="#kontakt">Napisz do nas</a>
         </div>
       </div>
       <dl class="summary-grid">
@@ -186,12 +186,23 @@
 
     <section class="contact" id="kontakt">
       <p class="eyebrow">MARIO-BUD</p>
-      <h2>Zapytaj o lokal A1</h2>
+      <h2>Napisz do nas</h2>
       <p>Skontaktuj się z Mariuszem Orwatem w sprawie prezentacji, metrażu i dostępności lokalu A1.</p>
       <div class="mosina-actions">
         <a class="mosina-button" href="tel:+48888610648">888 610 648</a>
-        <a href="mailto:mario.orwat@gmail.com?subject=Mosina%20%E2%80%93%20lokal%20A1">Napisz e-mail</a>
+
       </div>
+
+      <form id="mb-contact-form" data-unit="mosina-a1" action="/api/contact" method="post">
+  <label>Imię<input name="name" autocomplete="given-name" maxlength="120" required></label>
+  <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  <label>Telefon (opcjonalnie)<input name="phone" type="tel" autocomplete="tel" maxlength="60"></label>
+  <label class="mb-form-wide">Wiadomość<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+  <label class="mb-form-trap" aria-hidden="true">Strona internetowa<input name="website" tabindex="-1" autocomplete="off"></label>
+  <button type="submit" class="mb-form-wide" disabled>Wyślij wiadomość</button>
+  <p id="mb-form-status" class="mb-form-wide" role="status" aria-live="polite"></p>
+  <noscript><p class="mb-form-wide">Aby wysłać formularz, włącz JavaScript lub zadzwoń pod 888 610 648.</p></noscript>
+</form>
     </section>
     <section class="mosina-section" id="galeria" aria-labelledby="galeria-title">
       <div class="mosina-section-heading">
@@ -218,5 +229,5 @@
     <a href="../#inwestycje">Wszystkie inwestycje</a>
   </footer>
   <script src="gallery.js?v=1" defer></script>
-</body>
+<script src="../contact.js?v=1" defer></script></body>
 </html>

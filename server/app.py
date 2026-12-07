@@ -1,5 +1,5 @@
 """Mario-Bud same-origin admin API. Python standard library; deploy behind HTTPS proxy."""
-import argparse, hashlib, hmac, json, os, secrets, sqlite3, time, re
+import argparse, hashlib, hmac, json, os, secrets, sqlite3, subprocess, time, re
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -20,6 +20,7 @@ def initialize():
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,csrf TEXT NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS offers(id TEXT PRIMARY KEY,data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS attempts(ip TEXT,time INTEGER);
+CREATE TABLE IF NOT EXISTS contact_attempts(ip TEXT,time INTEGER);
 CREATE TABLE IF NOT EXISTS password_setups(token_hash TEXT PRIMARY KEY,email TEXT NOT NULL,expires INTEGER NOT NULL,used INTEGER NOT NULL DEFAULT 0);
 ''')
   c.execute('BEGIN IMMEDIATE')
@@ -101,6 +102,7 @@ class Handler(SimpleHTTPRequestHandler):
   try:data=self.body()
   except (ValueError,TypeError):return self.reply(400,{'error':'Nieprawidłowe dane.'})
   path=urlsplit(self.path).path
+  if path=='/api/contact':return self.send_contact(data)
   if path in ('/api/setup-password/check','/api/setup-password'):
    try:digest=setup_digest(data.get('token'))
    except ValueError:return self.reply(410,{'error':'Link wygasł lub został już wykorzystany. Poproś administratora o nowy.'})
@@ -143,6 +145,41 @@ class Handler(SimpleHTTPRequestHandler):
    with connect() as c:c.execute('DELETE FROM sessions WHERE token=?',(session['token'],))
    return self.reply(200,{'ok':True},'mb_session=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0'+('; Secure' if SECURE else ''))
   return self.reply(404,{'error':'Nie znaleziono.'})
+ def send_contact(self,data):
+  if not isinstance(data,dict):
+   return self.reply(400,{'error':'Nieprawidłowe dane formularza.'})
+  values={}
+  for field,limit in (('name',120),('email',254),('phone',60),('message',3000),('source',240),('unit',100),('website',120)):
+   value=data.get(field,'')
+   if not isinstance(value,str) or len(value)>limit or '\x00' in value:
+    return self.reply(400,{'error':'Sprawdź dane formularza.'})
+   values[field]=value.strip()
+  if values['website']:
+   return self.reply(400,{'error':'Nie udało się przyjąć zgłoszenia.'})
+  if not values['name'] or not values['message']:
+   return self.reply(422,{'error':'Uzupełnij imię i treść wiadomości.'})
+  if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+",values['email']):
+   return self.reply(422,{'error':'Podaj poprawny adres e-mail.'})
+  if not re.fullmatch(r'/[a-zA-Z0-9/_.-]*',values['source']) or not re.fullmatch(r'[a-z0-9-]*',values['unit']):
+   return self.reply(422,{'error':'Odśwież stronę i spróbuj ponownie.'})
+
+  now=int(time.time())
+  ip=self.client_address[0]
+  with connect() as c:
+   c.execute('BEGIN IMMEDIATE')
+   c.execute('DELETE FROM contact_attempts WHERE time<?',(now-600,))
+   count=c.execute('SELECT COUNT(*) FROM contact_attempts WHERE ip=?',(ip,)).fetchone()[0]
+   if count>=5:
+    return self.reply(429,{'error':'Zbyt wiele zgłoszeń. Spróbuj za kilka minut.'})
+   c.execute('INSERT INTO contact_attempts VALUES (?,?)',(ip,now))
+   unit=c.execute('SELECT data FROM offers WHERE id=?',(values['unit'],)).fetchone()
+  details=json.loads(unit['data']) if unit else None
+  try:
+   from server.mail import send_contact
+   send_contact(values,details)
+  except (OSError,ValueError,subprocess.SubprocessError):
+   return self.reply(503,{'error':'Serwer poczty nie przyjął wiadomości. Spróbuj ponownie lub zadzwoń pod 888 610 648.'})
+  return self.reply(200,{'ok':True})
  def do_PATCH(self):
   if not self.trusted():return self.reply(403,{'error':'Niedozwolone źródło żądania.'})
   session=self.session()

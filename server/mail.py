@@ -24,6 +24,24 @@ def deliver(email,url,confirmation=False):
  message.add_alternative(html_message(email,url,confirmation),subtype='html')
  logo=(app.ROOT/'docs/assets/mario-bud-email-logo.png').read_bytes()
  message.get_payload()[1].add_related(logo,maintype='image',subtype='png',cid='<mario-logo>',filename='mario-bud.png',disposition='inline')
+ return submit_mail(message)
+
+def submit_mail(message):
  subprocess.run(['/usr/sbin/sendmail','-i','-t','-f',SENDER],input=message.as_bytes(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=30)
  return message['Message-ID']
+
+def send_contact(values,offer):
+ message=EmailMessage()
+ message['From']='Mario-Bud <'+SENDER+'>'
+ message['To']='mario.orwat@gmail.com'
+ message['Reply-To']=values['email']
+ message['Subject']='Mario-Bud — zapytanie ze strony'
+ message['Date']=formatdate(localtime=False)
+ message['Message-ID']=make_msgid(domain='mario-bud.com.pl')
+ lines=[f"Imię: {values['name']}",f"E-mail: {values['email']}"]
+ if values['phone']:lines.append(f"Telefon: {values['phone']}")
+ if offer:lines.append(f"Lokal: {offer['investment']} — {offer['name']}")
+ lines.extend([f"Strona: {app.ORIGIN}{values['source']}",'',values['message']])
+ message.set_content('\n'.join(lines))
+ return submit_mail(message)
 def send_confirmation(email):return deliver(email,app.ORIGIN+'/panel/',True)

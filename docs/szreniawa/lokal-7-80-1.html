@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="szreniawa.css?v=rzuty3">
   <script src="../offers-config.js?v=panel11" defer></script>
   <script src="szreniawa.js?v=rzuty3" defer></script>
-</head>
+<link rel="stylesheet" href="../contact.css?v=1"></head>
 <body class="mosina-page sz-page" data-unit="szreniawa-7-80-1" data-sz-floor-side="1">
   <a class="sz-skip" href="#rzuty">Przejdź do rzutów</a>
   <header class="site-header" data-site-header></header>
@@ -64,7 +64,7 @@
                 <tr><td>06</td><th scope="row">Łazienka</th><td>3,20</td></tr>
             </tbody>
           </table>
-          
+
         </div>
       </div>
       <div class="plan-layout sz-plan-layout" id="sz-plan-poddasze" role="tabpanel" aria-labelledby="sz-tab-poddasze">
@@ -89,15 +89,26 @@
       </div>
       <p class="sz-note">Aranżacja 3D jest poglądowa. Metraż w tabelach pochodzi z projektu Szreniawy.</p>
     </section>
-    <section class="mosina-section sz-contact" aria-labelledby="kontakt-title">
-      <h2 id="kontakt-title">Zapytaj o lokal</h2>
-      <a class="sz-button" href="mailto:mario.orwat@gmail.com?subject=Szreniawa%20%E2%80%93%20Dzia%C5%82ka%207%2F80%20%C2%B7%20lokal%201">Napisz o lokalu 1</a>
+    <section class="mosina-section sz-contact" id="kontakt" aria-labelledby="kontakt-title">
+      <h2 id="kontakt-title">Napisz do nas</h2>
+
       <a href="tel:+48888610648">888 610 648</a>
+
+      <form id="mb-contact-form" action="/api/contact" method="post">
+  <label>Imię<input name="name" autocomplete="given-name" maxlength="120" required></label>
+  <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  <label>Telefon (opcjonalnie)<input name="phone" type="tel" autocomplete="tel" maxlength="60"></label>
+  <label class="mb-form-wide">Wiadomość<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+  <label class="mb-form-trap" aria-hidden="true">Strona internetowa<input name="website" tabindex="-1" autocomplete="off"></label>
+  <button type="submit" class="mb-form-wide" disabled>Wyślij wiadomość</button>
+  <p id="mb-form-status" class="mb-form-wide" role="status" aria-live="polite"></p>
+  <noscript><p class="mb-form-wide">Aby wysłać formularz, włącz JavaScript lub zadzwoń pod 888 610 648.</p></noscript>
+</form>
     </section>
   </main>
   <footer>
     <img class="footer-logo" src="../assets/mario-bud-logo.svg?v=brand9" alt="Mario-Bud" width="567" height="270" loading="lazy" decoding="async">
     <a href="../#inwestycje">Wszystkie inwestycje</a>
   </footer>
-</body>
+<script src="../contact.js?v=1" defer></script></body>
 </html>

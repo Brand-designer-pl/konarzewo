@@ -99,6 +99,33 @@ class WSGITests(unittest.TestCase):
    self.assertEqual(rows['sierniki'][key],old[key])
   self.app.initialize()
   self.assertEqual(rows,{o['id']:o for o in self.app.offers() if o['investment']=='Sierniki'})
+ def test_contact_submits_to_fixed_recipient_and_reports_failures(self):
+  from email import policy
+  from email.parser import BytesParser
+  from subprocess import CalledProcessError
+  from unittest.mock import patch
+  payload={'name':'Test','email':'visitor@example.com','phone':'','message':'Pytanie o ofertę',
+           'source':'/szreniawa/lokal-7-79-2.html','unit':'szreniawa-7-79-2','website':'',
+           'to':'other@example.com'}
+  headers={'HTTP_ORIGIN':self.app.ORIGIN}
+  with patch('server.mail.subprocess.run') as delivery:
+   self.assertEqual(self.call('/contact','POST',payload,{'HTTP_ORIGIN':'https://example.com'})['status'],403)
+   self.assertEqual(self.call('/contact','POST',{**payload,'website':'robot'},headers)['status'],400)
+   self.assertEqual(self.call('/contact','POST',{**payload,'email':'invalid@example.com\r\nBcc: other@example.com'},headers)['status'],422)
+   delivery.assert_not_called()
+   result=self.call('/contact','POST',payload,headers)
+   self.assertEqual((result['status'],result['body']),(200,{'ok':True}))
+   message=BytesParser(policy=policy.default).parsebytes(delivery.call_args.kwargs['input'])
+   self.assertEqual(message['To'],'mario.orwat@gmail.com')
+   self.assertEqual(message['Reply-To'],'visitor@example.com')
+   self.assertIn('Lokal: Szreniawa — Działka 7/79 · lokal 2',message.get_content())
+   self.assertIsNone(message['Bcc'])
+   delivery.side_effect=CalledProcessError(1,'sendmail')
+   self.assertEqual(self.call('/contact','POST',payload,headers)['status'],503)
+   delivery.side_effect=None
+   for _ in range(3):self.assertEqual(self.call('/contact','POST',payload,headers)['status'],200)
+   self.assertEqual(self.call('/contact','POST',payload,headers)['status'],429)
+   self.assertEqual(delivery.call_count,5)
  def test_origin_csrf_and_path_guards(self):
   self.assertEqual(self.call('/login','POST',{}, {'HTTP_ORIGIN':'https://evil.example'})['status'],403)
   self.assertEqual(self.call('/offers/a1','PATCH',{}, {'HTTP_ORIGIN':self.app.ORIGIN})['status'],401)

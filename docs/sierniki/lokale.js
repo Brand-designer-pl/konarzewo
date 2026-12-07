@@ -17,6 +17,7 @@
   function renderSelection() {
     const selected = units.find(unit => unit.checked);
     const card = selected.closest('.sier-unit');
+    document.querySelector('#mb-contact-form').dataset.unit = selected.value;
     for (const unit of units) {
       unit.closest('.sier-unit').querySelector('[data-unit-action]').textContent =
         unit === selected ? 'Wybrany lokal' : 'Wybierz lokal';
@@ -50,7 +51,7 @@
   for (const unit of units) unit.addEventListener('change', renderSelection);
   for (const link of document.querySelectorAll('[data-sier-contact]')) {
     link.addEventListener('click', () => {
-      const message = document.querySelector('#contact-form textarea');
+      const message = document.querySelector('#mb-contact-form textarea');
       if (message.value.trim() === '' || message.value === message.dataset.sierPrefill) {
         const selected = units.find(unit => unit.checked);
         message.value = 'Interesuje mnie inwestycja Sierniki, ' + selectionName(selected).toLowerCase() + '.';

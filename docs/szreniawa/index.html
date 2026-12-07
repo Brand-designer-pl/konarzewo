@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="../mosina/mosina.css?v=galeria1">
   <link rel="stylesheet" href="szreniawa.css?v=lokale2">
   <script src="../offers-config.js?v=panel11" defer></script>
-  <script src="szreniawa.js?v=lokale2" defer></script>
-</head>
+  <script src="szreniawa.js?v=contact1" defer></script>
+<link rel="stylesheet" href="../contact.css?v=1"></head>
 <body class="mosina-page sz-page">
   <a class="sz-skip" href="#lokale">Przejdź do wyboru lokalu</a>
   <header class="site-header" data-site-header></header>
@@ -53,7 +53,7 @@
       <p class="sz-note">Wizualizacja poglądowa na podstawie planów zagospodarowania i architektury z Konarzewa. Numery działek i lokali służą do identyfikacji na planie.</p>
       <section id="wybrany" class="sz-detail" tabindex="-1" aria-labelledby="sz-selected">
         <div><h3 id="sz-selected">Działka 7/79 · lokal 1</h3><p data-selected-price>899 000 zł</p><p data-selected-status>Dostępność do potwierdzenia</p></div>
-        <a class="sz-button" data-unit-page href="lokal-7-79-1.html">Zobacz lokal i rzuty</a>
+        <a class="sz-button" data-unit-page href="lokal-7-79-1.html">Zobacz lokal i rzuty</a> <a class="sz-button" href="#kontakt">Napisz do nas</a>
       </section>
     </section>
     <section class="mosina-section" aria-labelledby="sz-list-title">
@@ -164,10 +164,24 @@
         <figcaption>Wizualizacja poglądowa całej inwestycji przy ul. Sportowej.</figcaption>
       </figure>
     </section>
+    <section class="mosina-section sz-contact" id="kontakt" aria-labelledby="kontakt-title">
+      <h2 id="kontakt-title">Napisz do nas</h2>
+      <a href="tel:+48888610648">888 610 648</a>
+      <form id="mb-contact-form" action="/api/contact" method="post">
+  <label>Imię<input name="name" autocomplete="given-name" maxlength="120" required></label>
+  <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  <label>Telefon (opcjonalnie)<input name="phone" type="tel" autocomplete="tel" maxlength="60"></label>
+  <label class="mb-form-wide">Wiadomość<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+  <label class="mb-form-trap" aria-hidden="true">Strona internetowa<input name="website" tabindex="-1" autocomplete="off"></label>
+  <button type="submit" class="mb-form-wide" disabled>Wyślij wiadomość</button>
+  <p id="mb-form-status" class="mb-form-wide" role="status" aria-live="polite"></p>
+  <noscript><p class="mb-form-wide">Aby wysłać formularz, włącz JavaScript lub zadzwoń pod 888 610 648.</p></noscript>
+</form>
+    </section>
   </main>
   <footer>
     <img class="footer-logo" src="../assets/mario-bud-logo.svg?v=brand9" alt="Mario-Bud" width="567" height="270" loading="lazy" decoding="async">
     <a href="../#inwestycje">Wszystkie inwestycje</a>
   </footer>
-</body>
+<script src="../contact.js?v=1" defer></script></body>
 </html>

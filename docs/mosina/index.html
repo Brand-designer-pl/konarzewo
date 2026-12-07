@@ -38,7 +38,7 @@
   </script>
   <script src="../offers-config.js?v=panel11"></script>
   <script src="availability.js?v=1" defer></script>
-</head>
+<link rel="stylesheet" href="../contact.css?v=1"></head>
 <body class="mosina-page">
   <header class="site-header" data-site-header></header>
   <script src="../site-navigation.js?v=submenu1"></script>
@@ -55,7 +55,7 @@
         <p class="mosina-lead">Trzy lokale w dwóch budynkach przy ul. Aleksandra Fredry. Wybierz lokal, aby zobaczyć jego układ i dostępne informacje.</p>
         <div class="mosina-actions">
           <a class="mosina-button" href="#lokale">Wybierz lokal</a>
-          <a href="#kontakt">Zapytaj o inwestycję</a>
+          <a href="#kontakt">Napisz do nas</a>
         </div>
       </div>
       <figure class="mosina-hero-image" id="lokale">
@@ -170,12 +170,23 @@
 
     <section class="contact" id="kontakt">
       <p class="eyebrow">MARIO-BUD</p>
-      <h2>Zapytaj o Mosinę</h2>
+      <h2>Napisz do nas</h2>
       <p>Skontaktuj się z Mariuszem Orwatem w sprawie prezentacji i dostępności lokali.</p>
       <div class="mosina-actions">
         <a class="mosina-button" href="tel:+48888610648">888 610 648</a>
-        <a href="mailto:mario.orwat@gmail.com?subject=Mosina%20%E2%80%93%20ul.%20Fredry">Napisz e-mail</a>
+
       </div>
+
+      <form id="mb-contact-form" action="/api/contact" method="post">
+  <label>Imię<input name="name" autocomplete="given-name" maxlength="120" required></label>
+  <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+  <label>Telefon (opcjonalnie)<input name="phone" type="tel" autocomplete="tel" maxlength="60"></label>
+  <label class="mb-form-wide">Wiadomość<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+  <label class="mb-form-trap" aria-hidden="true">Strona internetowa<input name="website" tabindex="-1" autocomplete="off"></label>
+  <button type="submit" class="mb-form-wide" disabled>Wyślij wiadomość</button>
+  <p id="mb-form-status" class="mb-form-wide" role="status" aria-live="polite"></p>
+  <noscript><p class="mb-form-wide">Aby wysłać formularz, włącz JavaScript lub zadzwoń pod 888 610 648.</p></noscript>
+</form>
     </section>
   </main>
   <footer>
@@ -183,5 +194,5 @@
     <a href="../#inwestycje">Wszystkie inwestycje</a>
   </footer>
   <script src="gallery.js?v=1" defer></script>
-</body>
+<script src="../contact.js?v=1" defer></script></body>
 </html>
