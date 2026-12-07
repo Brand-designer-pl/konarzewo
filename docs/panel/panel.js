@@ -2,10 +2,11 @@
 async function api(path,options={}){const response=await fetch('../api/'+path,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,...options.headers}});let result;try{result=await response.json()}catch{throw Error('Panel nie jest jeszcze podłączony do usługi zapisu. Wersja GitHub Pages wymaga uruchomienia serwera panelu.')}if(!response.ok){if(response.status===401&&path!=='login')showLogin();throw Error(result.error||'Nie udało się zapisać zmian.')}return result;}
 function setProfile(user){const name=user?.name||'Administrator';$('#profile-name').textContent=name;$('#profile-name').title=user?.email||'';$('#profile-avatar').textContent=name.split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();}
 function showLogin(){document.body.classList.remove('authenticated');$('#login').hidden=false;$('#dashboard').hidden=true;$('#logout').hidden=true;csrf='';offers=[];$('#offers').replaceChildren();}
+const szreniawaPhoto = '../szreniawa/assets/osiedle-sportowa.webp';
 const investmentImages = new Map([
  ['Mosina', '../mosina/assets/oferta-front.jpg'],
  ['Sierniki', '../sierniki/assets/oferta-01.webp'],
- ['Szreniawa', '../szreniawa/assets/szreniawa-sportowa.webp'],
+ ['Szreniawa', szreniawaPhoto],
  ['Konarzewo', '../assets/start.webp'],
  ['Kamionki', '../kamionki/assets/oferta-04.jpg'],
 ]);
@@ -39,7 +40,41 @@ function renderInvestmentNav(investments){
  }
 }
 function renderInvestments(root,investments){const grid=document.createElement('div');grid.className='admin-investment-grid';root.append(grid);for(const [name,units] of investments){const card=document.createElement('a');card.className='admin-investment-card';card.href=investmentRoute(name);card.innerHTML='<div class="investment-photo"><img width="800" height="500" alt=""><span class="investment-count"></span></div><div class="investment-copy"><p class="eyebrow">INWESTYCJA MARIO-BUD</p><div class="investment-name"><h2></h2><span aria-hidden="true">↗</span></div><p class="investment-availability"></p><div class="investment-card-bottom"><strong></strong><span>Zarządzaj lokalami →</span></div></div>';const img=card.querySelector('img');investmentImage(img,name);img.decoding='async';card.querySelector('h2').textContent=name;card.querySelector('.investment-count').textContent=units.length===1?'1 lokal':units.length+' lokale';card.querySelector('.investment-availability').textContent=Object.entries(labels).map(([status,label])=>label+': '+units.filter(o=>o.status===status).length).join(' · ');const prices=units.map(o=>o.price).filter(Number.isFinite);card.querySelector('strong').textContent=prices.length?'od '+money(Math.min(...prices)):'Cena do potwierdzenia';grid.append(card);}}
+// From the open end of ul. Sportowa, the two rows recede from plots 79 and 83.
+const szreniawaFootprints = [
+ // Plot, then the visible silhouettes of units 1 (near) and 2 (far).
+ [79, [[422,815],[486,713],[540,621],[683,660],[793,711],[756,820],[744,900],[464,900]],
+       [[540,621],[652,537],[713,581],[782,596],[801,640],[793,711],[683,660]]],
+ [78, [[591,505],[633,451],[684,385],[773,403],[854,447],[838,505],[826,576],[612,576]],
+       [[684,385],[753,333],[788,352],[852,379],[868,423],[854,447],[773,403]]],
+ [77, [[694,334],[725,297],[757,258],[830,276],[894,303],[884,336],[879,393],[710,393]],
+       [[757,258],[808,210],[843,231],[896,243],[906,272],[894,303],[830,276]]],
+ [76, [[758,220],[784,190],[807,155],[872,168],[924,193],[915,220],[912,267],[769,267]],
+       [[807,155],[855,122],[884,142],[924,149],[933,172],[924,193],[872,168]]],
+ [83, [[1647,815],[1581,713],[1526,621],[1383,660],[1273,711],[1310,820],[1324,900],[1606,900]],
+       [[1526,621],[1414,537],[1353,581],[1284,596],[1265,640],[1273,711],[1383,660]]],
+ [82, [[1478,505],[1436,451],[1385,385],[1296,403],[1215,447],[1231,505],[1243,576],[1457,576]],
+       [[1385,385],[1316,333],[1281,352],[1217,379],[1201,423],[1215,447],[1296,403]]],
+ [81, [[1377,334],[1346,297],[1314,258],[1241,276],[1177,303],[1187,336],[1192,393],[1361,393]],
+       [[1314,258],[1263,210],[1228,231],[1175,243],[1165,272],[1177,303],[1241,276]]],
+ [80, [[1313,220],[1287,190],[1264,155],[1199,168],[1147,193],[1156,220],[1159,267],[1302,267]],
+       [[1264,155],[1216,122],[1187,142],[1147,149],[1138,172],[1147,193],[1199,168]]],
+];
+const szreniawaUnits = szreniawaFootprints.flatMap(([plot, ...halves]) =>
+ halves.map((points, index) => {
+  const number = index + 1;
+  const center = axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
+  return {
+   id: `szreniawa-7-${plot}-${number}`,
+   label: `${plot}/${number}`,
+   x: center(0) / 2048 * 100,
+   y: center(1) / 1143 * 100,
+   clip: 'polygon(' + points.map(([x, y]) => `${x / 2048 * 100}% ${y / 1143 * 100}%`).join(',') + ')',
+  };
+ })
+);
 const unitPhotoMaps = new Map([
+ ['Szreniawa', {photo: szreniawaPhoto, ratio: '2048 / 1143', units: szreniawaUnits, selectedPinOnly: true}],
  ['Kamionki', {
   photo: '../kamionki/assets/front-wybor.webp', ratio: '2752 / 1536',
   units: [
@@ -94,11 +129,12 @@ function offerUnitVisual(offer) {
    image.decoding = 'async';
    map.append(image);
   }
-  for (const unit of layout.units) {
+  for (const unit of layout.selectedPinOnly ? [selected] : layout.units) {
    const pin = document.createElement('span');
    pin.className = 'mini-unit-label' + (unit === selected ? ' is-selected' : '');
    pin.textContent = unit.label;
    pin.style.left = unit.x + '%';
+   if (unit.y != null) pin.style.top = unit.y + '%';
    pin.setAttribute('aria-hidden', 'true');
    map.append(pin);
   }
