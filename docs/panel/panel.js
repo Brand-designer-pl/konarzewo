@@ -40,41 +40,37 @@ function renderInvestmentNav(investments){
  }
 }
 function renderInvestments(root,investments){const grid=document.createElement('div');grid.className='admin-investment-grid';root.append(grid);for(const [name,units] of investments){const card=document.createElement('a');card.className='admin-investment-card';card.href=investmentRoute(name);card.innerHTML='<div class="investment-photo"><img width="800" height="500" alt=""><span class="investment-count"></span></div><div class="investment-copy"><p class="eyebrow">INWESTYCJA MARIO-BUD</p><div class="investment-name"><h2></h2><span aria-hidden="true">↗</span></div><p class="investment-availability"></p><div class="investment-card-bottom"><strong></strong><span>Zarządzaj lokalami →</span></div></div>';const img=card.querySelector('img');investmentImage(img,name);img.decoding='async';card.querySelector('h2').textContent=name;card.querySelector('.investment-count').textContent=units.length===1?'1 lokal':units.length+' lokale';card.querySelector('.investment-availability').textContent=Object.entries(labels).map(([status,label])=>label+': '+units.filter(o=>o.status===status).length).join(' · ');const prices=units.map(o=>o.price).filter(Number.isFinite);card.querySelector('strong').textContent=prices.length?'od '+money(Math.min(...prices)):'Cena do potwierdzenia';grid.append(card);}}
-// From the open end of ul. Sportowa, the two rows recede from plots 79 and 83.
-const szreniawaFootprints = [
- // Plot, then the visible silhouettes of units 1 (near) and 2 (far).
- [79, [[422,815],[486,713],[540,621],[683,660],[793,711],[756,820],[744,900],[464,900]],
-       [[540,621],[652,537],[713,581],[782,596],[801,640],[793,711],[683,660]]],
- [78, [[591,505],[633,451],[684,385],[773,403],[854,447],[838,505],[826,576],[612,576]],
-       [[684,385],[753,333],[788,352],[852,379],[868,423],[854,447],[773,403]]],
- [77, [[694,334],[725,297],[757,258],[830,276],[894,303],[884,336],[879,393],[710,393]],
-       [[757,258],[808,210],[843,231],[896,243],[906,272],[894,303],[830,276]]],
- [76, [[758,220],[784,190],[807,155],[872,168],[924,193],[915,220],[912,267],[769,267]],
-       [[807,155],[855,122],[884,142],[924,149],[933,172],[924,193],[872,168]]],
- [83, [[1647,815],[1581,713],[1526,621],[1383,660],[1273,711],[1310,820],[1324,900],[1606,900]],
-       [[1526,621],[1414,537],[1353,581],[1284,596],[1265,640],[1273,711],[1383,660]]],
- [82, [[1478,505],[1436,451],[1385,385],[1296,403],[1215,447],[1231,505],[1243,576],[1457,576]],
-       [[1385,385],[1316,333],[1281,352],[1217,379],[1201,423],[1215,447],[1296,403]]],
- [81, [[1377,334],[1346,297],[1314,258],[1241,276],[1177,303],[1187,336],[1192,393],[1361,393]],
-       [[1314,258],[1263,210],[1228,231],[1175,243],[1165,272],[1177,303],[1241,276]]],
- [80, [[1313,220],[1287,190],[1264,155],[1199,168],[1147,193],[1156,220],[1159,267],[1302,267]],
-       [[1264,155],[1216,122],[1187,142],[1147,149],[1138,172],[1147,193],[1199,168]]],
-];
-const szreniawaUnits = szreniawaFootprints.flatMap(([plot, ...halves]) =>
- halves.map((points, index) => {
-  const number = index + 1;
-  const center = axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
-  return {
-   id: `szreniawa-7-${plot}-${number}`,
-   label: `${plot}/${number}`,
-   x: center(0) / 2048 * 100,
-   y: center(1) / 1143 * 100,
-   clip: 'polygon(' + points.map(([x, y]) => `${x / 2048 * 100}% ${y / 1143 * 100}%`).join(',') + ')',
-  };
- })
-);
+// Percent bounds of each roof half on the public Szreniawa selection plan.
+const szreniawaUnits = [
+ [79, 1, 15.5, 24.2029, 5.9167, 15.3623],
+ [79, 2, 21.4167, 24.2029, 6, 15.3623],
+ [78, 1, 36.5833, 24.2029, 5.6667, 15.3623],
+ [78, 2, 42.25, 24.2029, 5.9167, 15.3623],
+ [77, 1, 57.3333, 24.2029, 5.75, 15.3623],
+ [77, 2, 63.0833, 24.2029, 6.25, 15.3623],
+ [76, 1, 77.9167, 24.2029, 6, 15.3623],
+ [76, 2, 83.9167, 24.2029, 6.4167, 15.3623],
+ [83, 1, 15.0833, 61.1594, 6.0833, 14.4928],
+ [83, 2, 21.1667, 61.1594, 6.1667, 14.4928],
+ [82, 1, 36.4167, 61.0145, 5.6667, 14.6377],
+ [82, 2, 42.0833, 61.0145, 5.9167, 14.6377],
+ [81, 1, 57.4167, 61.0145, 5.5833, 14.6377],
+ [81, 2, 63, 61.0145, 6.3333, 14.6377],
+ [80, 1, 78, 61.1594, 6.1667, 14.4928],
+ [80, 2, 84.1667, 61.1594, 6.3333, 14.4928],
+].map(([plot, number, left, top, width, height]) => {
+ const right = left + width;
+ const bottom = top + height;
+ return {
+  id: `szreniawa-7-${plot}-${number}`,
+  label: `${plot}/${number}`,
+  x: left + width / 2,
+  y: top + height / 2,
+  clip: `polygon(${left}% ${top}%, ${right}% ${top}%, ${right}% ${bottom}%, ${left}% ${bottom}%)`,
+ };
+});
 const unitPhotoMaps = new Map([
- ['Szreniawa', {photo: szreniawaPhoto, ratio: '2048 / 1143', units: szreniawaUnits, selectedPinOnly: true}],
+ ['Szreniawa', {photo: '../szreniawa/assets/szreniawa-sportowa.webp?v=gladki1', ratio: '1600 / 920', units: szreniawaUnits, selectedPinOnly: true}],
  ['Kamionki', {
   photo: '../kamionki/assets/front-wybor.webp', ratio: '2752 / 1536',
   units: [
