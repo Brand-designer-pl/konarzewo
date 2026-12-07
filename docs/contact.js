@@ -5,6 +5,46 @@
   const endpoint = new URL('api/contact', document.currentScript.src);
   const status = form.querySelector('#mb-form-status');
   const submit = form.querySelector('button[type="submit"]');
+  if (typeof HTMLDialogElement !== 'undefined') {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'mb-contact-dialog';
+    dialog.setAttribute('aria-labelledby', 'mb-contact-title');
+    dialog.innerHTML = '<div class="mb-contact-dialog-content">' +
+      '<div class="mb-contact-dialog-header"><h2 id="mb-contact-title">Napisz do nas</h2>' +
+      '<button class="mb-contact-close" type="button">Zamknij</button></div></div>';
+
+    const trigger = document.createElement('button');
+    trigger.className = 'mb-contact-trigger';
+    trigger.type = 'button';
+    trigger.textContent = 'Napisz do nas';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    form.replaceWith(trigger);
+    dialog.querySelector('.mb-contact-dialog-content').append(form);
+    document.body.append(dialog);
+
+    let opener;
+    function openDialog(control) {
+      if (dialog.open) return;
+      opener = control;
+      dialog.showModal();
+    }
+
+    trigger.addEventListener('click', () => openDialog(trigger));
+    for (const link of document.querySelectorAll('a[href="#kontakt"]')) {
+      if (link.textContent.trim() !== 'Napisz do nas') continue;
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openDialog(link);
+      });
+    }
+    dialog.querySelector('.mb-contact-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus({preventScroll: true}));
+  }
   submit.disabled = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
